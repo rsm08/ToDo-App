@@ -1,0 +1,181 @@
+
+ <!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Todo App</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            height: 100vh;
+            background: linear-gradient(
+                rgba(0,0,0,0.6),
+                rgba(0,0,0,0.6)
+            ),
+            url("https://images.unsplash.com/photo-1498050108023-c5249f4df085");
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(30, 30, 30, 0.9);
+            width: 420px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            background: #0d6efd;
+            color: white;
+        }
+
+        button.voice {
+            background: #20c997;
+        }
+
+        .todo {
+            background: #2a2a2a;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo span {
+            flex: 1;
+        }
+
+        .todo button {
+            margin-left: 5px;
+            background: #198754;
+        }
+
+        .todo .delete {
+            background: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📝 Todo App</h1>
+
+    <div class="controls">
+        <input type="text" id="inp" placeholder="Enter your todo">
+        <button onclick="addTodo()">Add</button>
+        <button class="voice" onclick="startVoice()">🎤</button>
+    </div>
+
+    <div id="root"></div>
+</div>
+
+<script>
+    let todos = JSON.parse(localStorage.getItem("todos")) || [];
+
+    function saveTodos() {
+        localStorage.setItem("todos", JSON.stringify(todos));
+    }
+
+    function renderTodos() {
+        const root = document.getElementById("root");
+        root.innerHTML = "";
+
+        todos.forEach((todo, index) => {
+            const div = document.createElement("div");
+            div.className = "todo";
+
+            const span = document.createElement("span");
+            span.textContent = todo;
+
+            const editBtn = document.createElement("button");
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => editTodo(index);
+
+            const delBtn = document.createElement("button");
+            delBtn.textContent = "Delete";
+            delBtn.className = "delete";
+            delBtn.onclick = () => deleteTodo(index);
+
+            div.append(span, editBtn, delBtn);
+            root.appendChild(div);
+        });
+    }
+
+    function addTodo() {
+        const input = document.getElementById("inp");
+        if (input.value.trim() === "") return alert("Enter a todo");
+
+        todos.push(input.value.trim());
+        input.value = "";
+        saveTodos();
+        renderTodos();
+    }
+
+    function deleteTodo(index) {
+        todos.splice(index, 1);
+        saveTodos();
+        renderTodos();
+    }
+
+    function editTodo(index) {
+        const updated = prompt("Edit Todo", todos[index]);
+        if (updated && updated.trim() !== "") {
+            todos[index] = updated.trim();
+            saveTodos();
+            renderTodos();
+        }
+    }
+
+    // 🎤 Voice Input
+    function startVoice() {
+        const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = "en-IN";
+        recognition.start();
+
+        recognition.onresult = function(event) {
+            document.getElementById("inp").value = event.results[0][0].transcript;
+        };
+    }
+
+    renderTodos();
+</script>
+
+</body>
+</html>
